@@ -1,84 +1,95 @@
-# @raiton/vault — Coffre-fort cryptographique
+# @raiton/vault — Cryptographic vault
 
-> Cycle de vie des clés, KMS, chiffrement de champ, signature, secrets, crypto-shredding et PKI.
+**English** | [Français](./README.fr.md)
 
-**Famille** : Trust, Crypto & Compliance  
-**Framework cible** : Raiton `6.20.1-beta.42`
+> Key lifecycle, KMS, envelope and field encryption, signing, secrets, crypto-shredding, PKI and audit for Raiton.
 
-## Rôle
+**Family**: Trust, Crypto & Compliance  
+**Target framework**: Raiton `6.20.1-beta.42`
 
-`@raiton/vault` transforme les primitives crypto de Raiton en gestion de cycle de vie : clés et versions, KMS, enveloppe DEK/KEK, chiffrement de champ, index aveugle, signature JWS/JWE/COSE, secrets, crypto-shredding, PKI, audit et feuille de route post-quantique. Il ne réimplémente aucune primitive : il orchestre des bibliothèques auditées, des KMS et des HSM derrière des contrats testables.
+## Role
 
-## Capacités
+`@raiton/vault` turns Raiton's cryptographic primitives into lifecycle management: keys and versions, KMS, DEK/KEK envelope, field encryption, blind indexes, JWS/JWE/COSE signing, secrets, crypto-shredding, PKI, audit and post-quantum roadmap. It never reimplements a primitive: it orchestrates audited libraries, KMS and HSM behind testable contracts.
 
-| Capacité | Description | Dépend de |
-|---|---|---|
-| `keys` | Génération, versioning, rotation, retrait et clés par tenant ou organisation. | — |
-| `kms` | Adaptateurs local, AWS KMS, GCP KMS, Azure Key Vault, HashiCorp Vault et HSM. | keys |
-| `envelope` | Chiffrement d'enveloppe DEK/KEK et chiffrement au repos. | kms |
-| `field` | Décorateur `@Encrypted()` sur entités et DTO, mode déterministe ou aléatoire. | envelope |
-| `blind-index` | Index aveugle pour rechercher et joindre des données chiffrées. | field |
-| `signing` | JWS/JWE/COSE, signatures détachées et canonicalisation. | keys |
-| `secrets` | Références de secrets, rotation, détection de fuite et lecture contrôlée. | kms |
-| `shredding` | Crypto-shredding pour l'effacement RGPD et la preuve de destruction. | keys |
-| `pki` | X.509, mTLS, CSR et ACME pour les certificats de service. | keys |
-| `audit` | Usage des clés, accès, rotation et preuves d'intégrité. | keys |
-| `pqc` | Feuille de route post-quantique : ML-KEM, ML-DSA et mode hybride. | keys |
+## Capabilities
 
-## Surfaces
-
-- **REST** : routes générées depuis les contrats schema-first.
-- **GraphQL** : surface optionnelle déléguée aux mêmes handlers et gardes.
-- **MCP** : `vault.encrypt`, `vault.decrypt`, `vault.sign`, `vault.verify`, `vault.keys`, `vault.rotate`.
-- **CLI** : `raiton vault init`, `raiton vault rotate`, `raiton vault inspect`, `raiton vault doctor`, `raiton vault export`.
-- **Studio** : ressources d'administration générées depuis les contrats.
-
-## Dépendances
-
-- **`@raiton/auth`** : principal, tenant, organisations et scopes.
-- **`@raiton/compliance`** : classification, rétention, DSR et preuves.
-- **`@raiton/trust`** : signatures qualifiées, VC et horodatage.
-- **`@raiton/storage`** : chiffrement des objets et médias.
-- **`@raiton/agents`** : identité, secrets d'outils et signature de traces.
-
-## Spécifications
-
-| Code | Spécification | Priorité | Statut |
+| Capability | Description | Depends on | Foundation |
 |---|---|---|---|
-| 001 | [Socle @raiton/vault](./specs/001-vault-foundation/spec.md) | P0 | Brouillon |
-| 001-Q | [Checklist de qualité](./specs/001-vault-foundation/checklists/requirements.md) | — | Validée |
+| `keys` | Generation, versioning, rotation, retirement and tenant keys. | audit | Implemented |
+| `kms` | Local, AWS KMS, GCP KMS, Azure Key Vault, HashiCorp Vault and HSM adapters. | keys | Local provider implemented |
+| `envelope` | DEK/KEK envelope encryption and encryption at rest. | kms | Implemented |
+| `field` | `@Encrypted()` decorator on entities and DTOs, deterministic or random mode. | envelope | Metadata decorator implemented |
+| `blind-index` | Blind index for searching and joining encrypted data. | field | Declared |
+| `signing` | JWS/JWE/COSE, detached signatures and canonicalization. | keys | Declared |
+| `secrets` | Secret references, rotation, leak detection and controlled reads. | kms | Declared |
+| `shredding` | Crypto-shredding for GDPR erasure and destruction evidence. | keys | Declared |
+| `pki` | X.509, mTLS, CSR and ACME for service certificates. | keys | Declared |
+| `audit` | Key usage, access, rotation and integrity evidence. | foundation | Implemented |
+| `pqc` | Post-quantum roadmap: ML-KEM, ML-DSA and hybrid mode. | keys | Declared |
 
-## Standard « Raiton Bolt 2026 »
+> Declared-but-unimplemented capabilities fail closed at startup with `VAULT_CAPABILITY_NOT_IMPLEMENTED`.
 
-- [x] Capacités activables et configuration validée.
-- [x] Contrat d'adaptateur + in-memory + génération ORM.
-- [x] Contrats schema-first → REST, OpenAPI, client, MCP, structured outputs.
-- [x] CQRS, événements, files, outbox et idempotence.
-- [x] CLI, diagnostic, migrations et ressources Studio.
-- [x] Hooks vault, compliance et IA.
-- [x] Documentation FR/EN, tests et snapshots de contrats.
-
-## Démarrer avec SpecKit
-
-Le scaffold `.specify/` et les skills `.agents/skills/` sont déjà présents dans le module. Les commandes se lancent depuis le dossier du module :
-
-```bash
-# Depuis le dossier du module
-$speckit-clarify specs/001-vault-foundation/spec.md
-$speckit-plan specs/001-vault-foundation/spec.md
-$speckit-tasks specs/001-vault-foundation/spec.md
-```
-
-## Démarrage rapide
+## Quick start
 
 ```bash
 bun install
 bun run typecheck
 bun test tests
 
-# Initialiser une application Raiton
 bunx raiton-vault init --preset local --orm generic
 bunx raiton-vault doctor --json
+bunx raiton-vault capabilities --json
 ```
 
-Le socle livre le cycle de vie des clés, un KMS local adossé à `node:crypto`, le chiffrement d'enveloppe, l'audit et le diagnostic. Les capacités `field`, `blind-index`, `signing`, `secrets`, `shredding`, `pki` et `pqc` sont déclarées mais refusées au démarrage tant qu'elles ne sont pas implémentées.
+## Programmatic use
+
+```ts
+import {
+  LocalKmsProvider,
+  MemoryVaultAdapter,
+  createVaultKernel,
+  VaultRuntime,
+} from "@raiton/vault"
+
+const kernel = createVaultKernel(
+  {capabilities: ["keys", "kms", "envelope", "audit"]},
+  {adapter: new MemoryVaultAdapter(), kms: new LocalKmsProvider()},
+)
+VaultRuntime.use(kernel)
+
+await kernel.keys.generate({alias: "pii"})
+const envelope = await kernel.envelope.encrypt({plaintext: "secret", key: "pii"})
+const plaintext = await kernel.envelope.decrypt({envelope})
+```
+
+## Surfaces
+
+- **REST**: routes generated from the schema-first contracts in `source/http/contracts.ts`.
+- **GraphQL**: optional surface delegated to the same handlers and guards.
+- **MCP**: `vault.encrypt`, `vault.decrypt`, `vault.sign`, `vault.verify`, `vault.keys`, `vault.rotate`.
+- **CLI**: `raiton vault init`, `rotate`, `inspect`, `doctor`, `export`, `generate`, `capabilities`.
+- **Studio**: admin resources generated from contracts (roadmap).
+
+## Security invariants
+
+- No home-made cryptographic primitive: `node:crypto`, audited libraries, KMS or HSM only.
+- Key material never crosses the `KmsProvider` boundary in clear text.
+- Every key operation and refusal is audited with actor, tenant and correlation id.
+- Tenants are isolated; an unknown or foreign tenant receives the same refusal.
+- Logs, errors and snapshots never contain a secret or clear-text personal data.
+
+## Documentation
+
+- [Error catalogue](./docs/errors.md) — [Catalogue FR](./docs/errors.fr.md)
+- [Specification 001](./specs/001-vault-foundation/spec.md)
+- [Programme](./specs/README.md)
+
+## SpecKit
+
+The `.specify/` scaffold and `.agents/skills/` are already present:
+
+```bash
+$speckit-clarify specs/001-vault-foundation/spec.md
+$speckit-plan specs/001-vault-foundation/spec.md
+$speckit-tasks specs/001-vault-foundation/spec.md
+```

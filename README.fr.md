@@ -1,5 +1,7 @@
 # @raiton/vault — Coffre-fort cryptographique
 
+[English](./README.md) | **Français**
+
 > Cycle de vie des clés, KMS, chiffrement de champ, signature, secrets, crypto-shredding et PKI.
 
 **Famille** : Trust, Crypto & Compliance  
