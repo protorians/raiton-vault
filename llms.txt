@@ -6,7 +6,7 @@ Cryptographic vault for the Raiton framework: key lifecycle, KMS, envelope encry
 
 - Name: `@raiton/vault`
 - Version: `0.0.1`
-- Runtime: Bun >= 1.4, Raiton `6.20.0-beta.41`
+- Runtime: Bun >= 1.4, Raiton `6.20.1-beta.42`
 - Entry point: `source/index.ts`
 - CLI: `raiton vault ...`
 

@@ -3,7 +3,7 @@
 > Cycle de vie des clés, KMS, chiffrement de champ, signature, secrets, crypto-shredding et PKI.
 
 **Famille** : Trust, Crypto & Compliance  
-**Framework cible** : Raiton `6.20.0-beta.41`
+**Framework cible** : Raiton `6.20.1-beta.42`
 
 ## Rôle
 
@@ -48,7 +48,7 @@
 | 001 | [Socle @raiton/vault](./specs/001-vault-foundation/spec.md) | P0 | Brouillon |
 | 001-Q | [Checklist de qualité](./specs/001-vault-foundation/checklists/requirements.md) | — | Validée |
 
-## Standard « Raiton Module 2026 »
+## Standard « Raiton Bolt 2026 »
 
 - [x] Capacités activables et configuration validée.
 - [x] Contrat d'adaptateur + in-memory + génération ORM.
