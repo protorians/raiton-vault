@@ -1,0 +1,122 @@
+import {CommandHandler, QueryHandler} from "raiton/cqrs"
+import {VaultRuntime} from "../kernel.ts"
+import type {AuditAction, KeyAlgorithm, KeyStatus, KeyUsage, VaultActor} from "../types.ts"
+import * as C from "./contracts.ts"
+
+function kernel() {
+  return VaultRuntime.require()
+}
+
+function actorOf(payload: Record<string, any>): VaultActor {
+  return {
+    actorId: payload.actorId,
+    tenantId: payload.tenantId,
+    correlationId: payload.correlationId,
+  }
+}
+
+@CommandHandler(C.GenerateKeyCommand)
+export class GenerateKeyHandler {
+  async handle(message: any) {
+    return kernel().keys.generate({
+      alias: message.payload.alias,
+      tenantId: message.payload.tenantId,
+      usage: message.payload.usage as KeyUsage | undefined,
+      algorithm: message.payload.algorithm as KeyAlgorithm | undefined,
+      ownerId: message.payload.ownerId,
+      rotation: message.payload.rotation,
+      metadata: message.payload.metadata,
+      actor: actorOf(message.payload),
+    })
+  }
+}
+
+@CommandHandler(C.RotateKeyCommand)
+export class RotateKeyHandler {
+  async handle(message: any) {
+    return kernel().keys.rotate({
+      key: message.payload.key,
+      tenantId: message.payload.tenantId,
+      reason: message.payload.reason,
+      actor: actorOf(message.payload),
+    })
+  }
+}
+
+@CommandHandler(C.DestroyKeyCommand)
+export class DestroyKeyHandler {
+  async handle(message: any) {
+    return kernel().keys.destroy({
+      key: message.payload.key,
+      tenantId: message.payload.tenantId,
+      reason: message.payload.reason,
+      actor: actorOf(message.payload),
+    })
+  }
+}
+
+@QueryHandler(C.GetKeyQuery)
+export class GetKeyHandler {
+  async handle(message: any) {
+    return kernel().keys.get(message.payload.key, message.payload.tenantId)
+  }
+}
+
+@QueryHandler(C.ListKeysQuery)
+export class ListKeysHandler {
+  async handle(message: any) {
+    return kernel().keys.list({
+      tenantId: message.payload.tenantId,
+      usage: message.payload.usage as KeyUsage | undefined,
+      status: message.payload.status as KeyStatus | undefined,
+      alias: message.payload.alias,
+    })
+  }
+}
+
+@CommandHandler(C.EncryptCommand)
+export class EncryptHandler {
+  async handle(message: any) {
+    return kernel().envelope.encrypt({
+      plaintext: message.payload.plaintext,
+      key: message.payload.key,
+      tenantId: message.payload.tenantId,
+      aad: message.payload.aad,
+      actor: actorOf(message.payload),
+    })
+  }
+}
+
+@CommandHandler(C.DecryptCommand)
+export class DecryptHandler {
+  async handle(message: any) {
+    const plaintext = await kernel().envelope.decrypt({
+      envelope: message.payload.envelope,
+      tenantId: message.payload.tenantId,
+      aad: message.payload.aad,
+      actor: actorOf(message.payload),
+    })
+    return {plaintext}
+  }
+}
+
+@QueryHandler(C.ListAuditQuery)
+export class ListAuditHandler {
+  async handle(message: any) {
+    return kernel().audit.list({
+      tenantId: message.payload.tenantId,
+      actorId: message.payload.actorId,
+      action: message.payload.action as AuditAction | undefined,
+      resourceId: message.payload.resourceId,
+      since: message.payload.since,
+      limit: message.payload.limit,
+    })
+  }
+}
+
+@QueryHandler(C.VaultHealthQuery)
+export class VaultHealthHandler {
+  async handle() {
+    return kernel().health()
+  }
+}
