@@ -3,9 +3,6 @@
 > Cycle de vie des clés, KMS, chiffrement de champ, signature, secrets, crypto-shredding et PKI.
 
 **Famille** : Trust, Crypto & Compliance  
-**Vague** : Vague 2 — Trust  
-**Priorité** : P0  
-**Statut** : initialisé — socle `001` en cours d'implémentation  
 **Framework cible** : Raiton `6.20.0-beta.41`
 
 ## Rôle
