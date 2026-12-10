@@ -27,6 +27,16 @@
 | `audit` | Usage des clés, accès, rotation et preuves d'intégrité. | keys |
 | `pqc` | Feuille de route post-quantique : ML-KEM, ML-DSA et mode hybride. | keys |
 
+## Artifact Bridge
+
+Le Bolt se consomme via l'**Artifact Bridge** Raiton, chemin d'intégration par défaut. Son `package.json` déclare :
+
+```json
+"raiton": { "artifacts": "./source/artifacts.ts" }
+```
+
+Le bridge découvre et monte `VaultPlugin`, les handlers CQRS, les événements et les contrats HTTP. Le code applicatif n'appelle pas `app.register(new VaultPlugin())` et ne câble aucune surface à la main. Le plugin programmatique reste disponible via `@raiton/vault/plugin` pour les intégrations hors bridge.
+
 ## Surfaces
 
 - **REST** : routes générées depuis les contrats schema-first.

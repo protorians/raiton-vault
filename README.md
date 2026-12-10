@@ -62,6 +62,16 @@ const envelope = await kernel.envelope.encrypt({plaintext: "secret", key: "pii"}
 const plaintext = await kernel.envelope.decrypt({envelope})
 ```
 
+## Artifact Bridge
+
+The Bolt is consumed through the Raiton **Artifact Bridge**, the default integration path. Its `package.json` declares:
+
+```json
+"raiton": { "artifacts": "./source/artifacts.ts" }
+```
+
+The bridge discovers and mounts `VaultPlugin`, the CQRS handlers, events and HTTP contracts. Application code does not call `app.register(new VaultPlugin())` or wire a surface manually. The programmatic plugin stays available through `@raiton/vault/plugin` for integrations outside the bridge.
+
 ## Surfaces
 
 - **REST**: routes generated from the schema-first contracts in `source/http/contracts.ts`.
