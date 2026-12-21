@@ -5,8 +5,8 @@ Cryptographic vault for the Raiton framework: key lifecycle, KMS, envelope encry
 ## Package
 
 - Name: `@raiton/vault`
-- Version: `0.0.1`
-- Runtime: Bun >= 1.4, Raiton `6.20.1-beta.42`
+- Version: `0.1.0-beta.1`
+- Runtime: Bun >= 1.4, Raiton `6.22.0-beta.48`
 - Entry point: `source/index.ts`
 - CLI: `raiton vault ...`
 
@@ -17,8 +17,9 @@ Cryptographic vault for the Raiton framework: key lifecycle, KMS, envelope encry
 - `envelope`: DEK/KEK envelope encryption with AAD binding.
 - `audit`: actor/tenant/correlation evidence for every operation.
 - `foundation`: validated configuration, plugin, health, CLI, CQRS contracts.
+- `pqc`: ML-KEM-768/1024 and hybrid X25519+ML-KEM-768 envelopes, ML-DSA/SLH-DSA signatures, key lifecycle, audit and tenant isolation via `raiton/pqc` and the optional `@noble/post-quantum` dependency (loaded lazily).
 
-Declared but not implemented: `field`, `blind-index`, `signing`, `secrets`, `shredding`, `pki`, `pqc`. They fail closed at startup.
+Declared but not implemented: `field`, `blind-index`, `signing`, `secrets`, `shredding`, `pki`. They fail closed at startup.
 
 ## Core APIs
 
@@ -30,6 +31,13 @@ kernel.keys.rotate({key, tenantId?})
 kernel.keys.destroy({key, tenantId?})
 kernel.envelope.encrypt({plaintext, key, tenantId?, aad?})
 kernel.envelope.decrypt({envelope, tenantId?, aad?})
+kernel.pqc.generateKey({alias, usage?: "kem"|"signature", algorithm?, tenantId?})
+kernel.pqc.encrypt({plaintext, key, scheme?, aad?, tenantId?})
+kernel.pqc.decrypt({envelope, aad?, tenantId?})
+kernel.pqc.sign({data, key, algorithm?, tenantId?})
+kernel.pqc.verify({data, signature, key?, tenantId?})
+kernel.pqc.exportPublicKey({key, version?, tenantId?})
+kernel.pqc.health()
 kernel.audit.list({tenantId?, action?, actorId?})
 kernel.health()
 ```
@@ -44,6 +52,7 @@ bunx raiton-vault inspect [--alias name] [--tenant id] [--json]
 bunx raiton-vault rotate <key> [--tenant id] [--json]
 bunx raiton-vault export [--out audit.json] [--json]
 bunx raiton-vault generate [--orm prisma] [--dialect postgres] [--out dir]
+bunx raiton-vault pqc health|keygen|encrypt|decrypt|sign|verify|public-key ...
 ```
 
 ## Rules

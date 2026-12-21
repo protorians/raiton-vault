@@ -5,6 +5,65 @@
  * never implements its own primitives. These types describe the lifecycle and
  * the adapter boundaries consumed by the Raiton kernel.
  */
+import type {
+  PqcAlgorithm,
+  PqcEnvelope,
+  PqcHealth,
+  PqcInspection,
+  PqcKemAlgorithm,
+  PqcKeyRecord,
+  PqcScheme,
+  PqcSignature,
+  PqcSignatureAlgorithm,
+} from "raiton/pqc"
+
+export type {
+  PqcAlgorithm,
+  PqcEnvelope,
+  PqcHealth,
+  PqcInspection,
+  PqcKemAlgorithm,
+  PqcKeyRecord,
+  PqcScheme,
+  PqcSignature,
+  PqcSignatureAlgorithm,
+} from "raiton/pqc"
+
+/** Post-quantum algorithms supported by the vault capability. */
+export const PQC_KEM_ALGORITHMS: readonly PqcKemAlgorithm[] = [
+  "x25519",
+  "ml-kem-768",
+  "ml-kem-1024",
+  "x25519+ml-kem-768",
+  "x25519+ml-kem-1024",
+]
+
+export const PQC_SIGNATURE_ALGORITHMS: readonly PqcSignatureAlgorithm[] = [
+  "ml-dsa-44",
+  "ml-dsa-65",
+  "ml-dsa-87",
+  "slh-dsa-sha2-128f",
+  "slh-dsa-sha2-128s",
+  "slh-dsa-sha2-192s",
+  "slh-dsa-sha2-256s",
+]
+
+export const PQC_ALGORITHMS: readonly PqcAlgorithm[] = [
+  ...PQC_KEM_ALGORITHMS,
+  ...PQC_SIGNATURE_ALGORITHMS,
+]
+
+export const PQC_SCHEMES: readonly PqcScheme[] = [
+  "hybrid-x25519-ml-kem-768",
+  "ml-kem-768",
+  "ml-kem-1024",
+]
+
+export const PQC_SCHEME_KEM: Readonly<Record<PqcScheme, PqcKemAlgorithm>> = {
+  "hybrid-x25519-ml-kem-768": "x25519+ml-kem-768",
+  "ml-kem-768": "ml-kem-768",
+  "ml-kem-1024": "ml-kem-1024",
+}
 
 // ---------------------------------------------------------------------------
 // Capabilities
@@ -181,14 +240,28 @@ export const IMPLEMENTED_CAPABILITIES: readonly CapabilityId[] = [
   "kms",
   "envelope",
   "audit",
+  "pqc",
 ]
 
 // ---------------------------------------------------------------------------
 // Domain model
 // ---------------------------------------------------------------------------
 
-export type KeyUsage = "encrypt" | "decrypt" | "sign" | "verify" | "wrap" | "unwrap"
-export type KeyAlgorithm = "aes-256-gcm" | "ed25519" | "ecdsa-p256" | "rsa-oaep-256"
+export type KeyUsage =
+  | "encrypt"
+  | "decrypt"
+  | "sign"
+  | "verify"
+  | "wrap"
+  | "unwrap"
+  | "kem"
+  | "signature"
+export type KeyAlgorithm =
+  | "aes-256-gcm"
+  | "ed25519"
+  | "ecdsa-p256"
+  | "rsa-oaep-256"
+  | PqcAlgorithm
 export type KeyStatus = "active" | "deprecated" | "retired" | "destroyed"
 export type KeyVersionStatus = "active" | "deprecated" | "retired" | "destroyed"
 export type AuditAction =
@@ -239,6 +312,8 @@ export interface KeyVersion {
   activatedAt?: string
   deprecatedAt?: string
   destroyedAt?: string
+  /** Public verification or encapsulation key, never secret material. */
+  publicKey?: string
 }
 
 export interface EncryptedEnvelope {
@@ -350,6 +425,8 @@ export interface KmsProvider {
   readonly name: string
   readonly capabilities: readonly KmsCapability[]
 
+  /** Optional readiness probe, used by health checks for optional providers. */
+  ready?(): Promise<void>
   generate(input: KmsGenerateInput): Promise<KmsKeyRef>
   encrypt(ref: string, plaintext: Uint8Array, aad?: string): Promise<string>
   decrypt(ref: string, ciphertext: string, aad?: string): Promise<Uint8Array>
@@ -385,6 +462,13 @@ export interface VaultAuditConfig {
   retentionDays: number
 }
 
+export interface VaultPqcConfig {
+  defaultScheme: PqcScheme
+  defaultSignature: PqcSignatureAlgorithm
+  enforceHybrid: boolean
+  maxPayloadBytes: number
+}
+
 export interface VaultPersistenceConfig {
   orm: string | null
   dialect: "postgres" | "mysql" | "sqlite"
@@ -398,6 +482,7 @@ export interface VaultConfig {
   kms: VaultKmsConfig
   envelope: VaultEnvelopeConfig
   audit: VaultAuditConfig
+  pqc: VaultPqcConfig
   persistence: VaultPersistenceConfig
 }
 
@@ -408,6 +493,7 @@ export interface VaultConfigInput {
   kms?: Partial<VaultKmsConfig>
   envelope?: Partial<VaultEnvelopeConfig>
   audit?: Partial<VaultAuditConfig>
+  pqc?: Partial<VaultPqcConfig>
   persistence?: Partial<VaultPersistenceConfig>
 }
 
@@ -473,6 +559,62 @@ export interface VerifyInput {
   key: string
   tenantId?: string
   actor?: VaultActor
+}
+
+export interface GeneratePqcKeyInput {
+  alias: string
+  usage?: "kem" | "signature"
+  algorithm?: KeyAlgorithm
+  tenantId?: string
+  ownerId?: string
+  rotation?: Partial<RotationPolicy>
+  metadata?: Record<string, unknown>
+  actor?: VaultActor
+}
+
+export interface PqcEncryptInput {
+  plaintext: string | Uint8Array
+  key: string
+  scheme?: PqcScheme
+  tenantId?: string
+  aad?: string
+  actor?: VaultActor
+}
+
+export interface PqcDecryptInput {
+  envelope: PqcEnvelope | string | unknown
+  tenantId?: string
+  aad?: string
+  actor?: VaultActor
+}
+
+export interface PqcSignInput {
+  data: string | Uint8Array
+  key: string
+  algorithm?: PqcSignatureAlgorithm
+  tenantId?: string
+  actor?: VaultActor
+}
+
+export interface PqcVerifyInput {
+  data: string | Uint8Array
+  signature: PqcSignature | string | unknown
+  key?: string
+  tenantId?: string
+  actor?: VaultActor
+}
+
+export interface PqcExportPublicKeyInput {
+  key: string
+  version?: number
+  tenantId?: string
+}
+
+export interface PqcExportedPublicKey {
+  algorithm: KeyAlgorithm
+  keyId: string
+  keyVersion: number
+  publicKey: string
 }
 
 export interface VaultCheck {

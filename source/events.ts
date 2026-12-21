@@ -93,6 +93,59 @@ export const VaultAuditRecorded = defineEvent({
   }),
 })
 
+export const VaultPqcEncrypted = defineEvent({
+  name: "vault.pqc.encrypted",
+  version: 1,
+  payload: t.object({
+    ...envelope,
+    keyId: t.string(),
+    alias: t.string(),
+    version: t.number(),
+    scheme: t.string(),
+    kem: t.string(),
+    algorithm: t.string(),
+  }),
+})
+
+export const VaultPqcDecrypted = defineEvent({
+  name: "vault.pqc.decrypted",
+  version: 1,
+  payload: t.object({
+    ...envelope,
+    keyId: t.string(),
+    alias: t.string(),
+    version: t.number(),
+    scheme: t.string(),
+    kem: t.string(),
+    algorithm: t.string(),
+  }),
+})
+
+export const VaultPqcSigned = defineEvent({
+  name: "vault.pqc.signed",
+  version: 1,
+  payload: t.object({
+    ...envelope,
+    keyId: t.string(),
+    alias: t.string(),
+    version: t.number(),
+    algorithm: t.string(),
+  }),
+})
+
+export const VaultPqcVerified = defineEvent({
+  name: "vault.pqc.verified",
+  version: 1,
+  payload: t.object({
+    ...envelope,
+    keyId: t.string(),
+    alias: t.string(),
+    version: t.number(),
+    algorithm: t.string(),
+    valid: t.boolean(),
+  }),
+})
+
 export const VAULT_EVENTS = {
   VaultInstallationCompleted,
   VaultStarted,
@@ -101,4 +154,8 @@ export const VAULT_EVENTS = {
   VaultKeyDestroyed,
   VaultKeyUsed,
   VaultAuditRecorded,
+  VaultPqcEncrypted,
+  VaultPqcDecrypted,
+  VaultPqcSigned,
+  VaultPqcVerified,
 } as const

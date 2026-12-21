@@ -61,6 +61,7 @@ export const CANONICAL_ENTITIES: EntityDefinition[] = [
       {name: "version", type: "integer"},
       {name: "material_ref", type: "text"},
       {name: "algorithm", type: "text"},
+      {name: "public_key", type: "text", nullable: true},
       {name: "status", type: "text", indexed: true},
       {name: "activated_at", type: "timestamp", nullable: true},
       {name: "deprecated_at", type: "timestamp", nullable: true},

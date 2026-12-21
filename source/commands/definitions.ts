@@ -135,6 +135,74 @@ export default class VaultCommand extends VaultDomainCommand {
         .action((cmd: Command) => this.done(this.service.export(this.options(cmd)), this.options(cmd)))
     })
 
+    const pqc = this.define(vault, "pqc", "Opérations post-quantiques ML-KEM, ML-DSA et hybride", () => {})
+    this.define(pqc, "health", "Vérifie la disponibilité post-quantique", command => {
+      command.option("--json", "Sortie JSON")
+        .action((cmd: Command) => this.done(this.service.pqcHealth(this.options(cmd)), this.options(cmd)))
+    })
+    this.define(pqc, "keygen", "Génère une clé post-quantique KEM ou signature", command => {
+      command.argument("<alias>", "Alias de clé")
+        .option("--usage <usage>", "kem, signature", "kem")
+        .option("--algorithm <algorithme>", "Algorithme PQC")
+        .option("--tenant <id>", "Tenant")
+        .option("--json", "Sortie JSON")
+        .action((alias: string, cmd: Command) => this.done(this.service.pqcKeygen({...this.options(cmd), alias}), this.options(cmd)))
+    })
+    this.define(pqc, "encrypt", "Chiffre une valeur avec une clé post-quantique", command => {
+      command.argument("<key>", "Alias ou identifiant de clé")
+        .argument("<plaintext>", "Valeur à chiffrer")
+        .option("--scheme <scheme>", "hybrid-x25519-ml-kem-768, ml-kem-768, ml-kem-1024")
+        .option("--aad <aad>", "Contexte authentifié")
+        .option("--tenant <id>", "Tenant")
+        .option("--json", "Sortie JSON")
+        .action((key: string, plaintext: string, cmd: Command) => this.done(
+          this.service.pqcEncrypt({...this.options(cmd), key, plaintext}),
+          this.options(cmd),
+        ))
+    })
+    this.define(pqc, "decrypt", "Déchiffre une enveloppe post-quantique", command => {
+      command
+        .option("--envelope <json>", "Enveloppe JSON")
+        .option("--file <fichier>", "Fichier d'enveloppe JSON")
+        .option("--aad <aad>", "Contexte authentifié")
+        .option("--tenant <id>", "Tenant")
+        .option("--json", "Sortie JSON")
+        .action((cmd: Command) => this.done(this.service.pqcDecrypt(this.options(cmd)), this.options(cmd)))
+    })
+    this.define(pqc, "sign", "Signe une valeur avec une clé post-quantique", command => {
+      command.argument("<key>", "Alias ou identifiant de clé")
+        .argument("<data>", "Valeur à signer")
+        .option("--algorithm <algorithme>", "Algorithme de signature PQC")
+        .option("--tenant <id>", "Tenant")
+        .option("--json", "Sortie JSON")
+        .action((key: string, data: string, cmd: Command) => this.done(
+          this.service.pqcSign({...this.options(cmd), key, data}),
+          this.options(cmd),
+        ))
+    })
+    this.define(pqc, "verify", "Vérifie une signature post-quantique", command => {
+      command.argument("<data>", "Valeur signée")
+        .option("--signature <json>", "Signature JSON")
+        .option("--file <fichier>", "Fichier de signature JSON")
+        .option("--key <key>", "Alias ou identifiant de clé")
+        .option("--tenant <id>", "Tenant")
+        .option("--json", "Sortie JSON")
+        .action((data: string, cmd: Command) => this.done(
+          this.service.pqcVerify({...this.options(cmd), data}),
+          this.options(cmd),
+        ))
+    })
+    this.define(pqc, "public-key", "Exporte la clé publique post-quantique", command => {
+      command.argument("<key>", "Alias ou identifiant de clé")
+        .option("--version <version>", "Version de clé")
+        .option("--tenant <id>", "Tenant")
+        .option("--json", "Sortie JSON")
+        .action((key: string, cmd: Command) => this.done(
+          this.service.pqcPublicKey({...this.options(cmd), key}),
+          this.options(cmd),
+        ))
+    })
+
     this.define(vault, "generate", "Génère le schéma SQL et le squelette d'adaptateur", command => {
       command
         .option("--orm <orm>", "prisma, drizzle, typeorm, kysely, sequelize, generic", "generic")

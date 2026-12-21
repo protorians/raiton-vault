@@ -89,6 +89,86 @@ export const DecryptCommand = defineCommand({
   }),
 })
 
+// Post-quantum --------------------------------------------------------------
+
+export const PqcGenerateKeyCommand = defineCommand({
+  name: "vault.pqc.keys.generate",
+  version: 1,
+  payload: t.object({
+    alias: t.string().min(1),
+    usage: t.optional(t.string()),
+    algorithm: t.optional(t.string()),
+    tenantId: t.optional(t.string()),
+    ownerId: t.optional(t.string()),
+    metadata: t.optional(t.any()),
+    ...ctx,
+  }),
+})
+
+export const PqcEncryptCommand = defineCommand({
+  name: "vault.pqc.encrypt",
+  version: 1,
+  payload: t.object({
+    plaintext: t.string(),
+    key: t.string().min(1),
+    scheme: t.optional(t.string()),
+    tenantId: t.optional(t.string()),
+    aad: t.optional(t.string()),
+    ...ctx,
+  }),
+})
+
+export const PqcDecryptCommand = defineCommand({
+  name: "vault.pqc.decrypt",
+  version: 1,
+  payload: t.object({
+    envelope: t.any(),
+    tenantId: t.optional(t.string()),
+    aad: t.optional(t.string()),
+    ...ctx,
+  }),
+})
+
+export const PqcSignCommand = defineCommand({
+  name: "vault.pqc.sign",
+  version: 1,
+  payload: t.object({
+    data: t.string(),
+    key: t.string().min(1),
+    algorithm: t.optional(t.string()),
+    tenantId: t.optional(t.string()),
+    ...ctx,
+  }),
+})
+
+export const PqcVerifyCommand = defineCommand({
+  name: "vault.pqc.verify",
+  version: 1,
+  payload: t.object({
+    data: t.string(),
+    signature: t.any(),
+    key: t.optional(t.string()),
+    tenantId: t.optional(t.string()),
+    ...ctx,
+  }),
+})
+
+export const PqcExportPublicKeyQuery = defineQuery({
+  name: "vault.pqc.public-key",
+  version: 1,
+  payload: t.object({
+    key: t.string().min(1),
+    version: t.optional(t.number()),
+    tenantId: t.optional(t.string()),
+  }),
+})
+
+export const PqcHealthQuery = defineQuery({
+  name: "vault.pqc.health",
+  version: 1,
+  payload: t.object({}),
+})
+
 // Audit ---------------------------------------------------------------------
 
 export const ListAuditQuery = defineQuery({

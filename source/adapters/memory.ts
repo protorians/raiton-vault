@@ -24,6 +24,7 @@ export class MemoryVaultAdapter implements VaultAdapter {
     "kms",
     "envelope",
     "audit",
+    "pqc",
   ]
 
   private readonly keys = new Map<string, VaultKey>()

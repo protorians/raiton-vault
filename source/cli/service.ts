@@ -219,6 +219,144 @@ export class VaultCliService {
     }
   }
 
+  async pqcHealth(_options: Record<string, any> = {}): Promise<CliResult> {
+    try {
+      const kernel = await this.kernel()
+      const health = await kernel.pqc.health()
+      return {
+        code: health.status === "down" ? 2 : 0,
+        message: health.status === "ok"
+          ? `PQC opérationnel (${health.provider}, ${health.keys} clé(s)).`
+          : `PQC ${health.status}${health.reason ? ` : ${health.reason}` : ""}.`,
+        data: health,
+      }
+    } catch (error) {
+      return failure(error)
+    }
+  }
+
+  async pqcKeygen(options: Record<string, any> = {}): Promise<CliResult> {
+    try {
+      const kernel = await this.kernel()
+      const alias = options.alias ?? options.key
+      if (!alias) throw new VaultError(VAULT_ERRORS.CONFIG_INVALID, {field: "alias"})
+      const result = await kernel.pqc.generateKey({
+        alias: String(alias),
+        usage: (options.usage ?? "kem") as "kem" | "signature",
+        algorithm: options.algorithm,
+        tenantId: options.tenant,
+        actor: {actorId: "cli", tenantId: options.tenant, correlationId: `cli-${Date.now()}`},
+      })
+      return {
+        code: 0,
+        message: `Clé PQC ${result.key.alias} (${result.key.algorithm}) créée.`,
+        data: result,
+      }
+    } catch (error) {
+      return failure(error)
+    }
+  }
+
+  async pqcEncrypt(options: Record<string, any> = {}): Promise<CliResult> {
+    try {
+      const kernel = await this.kernel()
+      const key = options.key
+      const plaintext = options.plaintext ?? options.value
+      if (!key) throw new VaultError(VAULT_ERRORS.CONFIG_INVALID, {field: "key"})
+      if (plaintext === undefined) throw new VaultError(VAULT_ERRORS.CONFIG_INVALID, {field: "plaintext"})
+      const envelope = await kernel.pqc.encrypt({
+        plaintext: String(plaintext),
+        key: String(key),
+        scheme: options.scheme,
+        tenantId: options.tenant,
+        aad: options.aad,
+        actor: {actorId: "cli", tenantId: options.tenant, correlationId: `cli-${Date.now()}`},
+      })
+      return {
+        code: 0,
+        message: `Enveloppe PQC ${envelope.scheme} produite.`,
+        data: envelope,
+      }
+    } catch (error) {
+      return failure(error)
+    }
+  }
+
+  async pqcDecrypt(options: Record<string, any> = {}): Promise<CliResult> {
+    try {
+      const kernel = await this.kernel()
+      let envelope: unknown = options.envelope
+      if (options.file) {
+        envelope = fs.readFileSync(path.resolve(this.workdir, String(options.file)), "utf-8")
+      }
+      if (envelope === undefined) throw new VaultError(VAULT_ERRORS.CONFIG_INVALID, {field: "envelope"})
+      const plaintext = await kernel.pqc.decrypt({
+        envelope,
+        tenantId: options.tenant,
+        aad: options.aad,
+        actor: {actorId: "cli", tenantId: options.tenant, correlationId: `cli-${Date.now()}`},
+      })
+      return {code: 0, message: plaintext, data: {plaintext}}
+    } catch (error) {
+      return failure(error)
+    }
+  }
+
+  async pqcSign(options: Record<string, any> = {}): Promise<CliResult> {
+    try {
+      const kernel = await this.kernel()
+      if (!options.key) throw new VaultError(VAULT_ERRORS.CONFIG_INVALID, {field: "key"})
+      if (options.data === undefined) throw new VaultError(VAULT_ERRORS.CONFIG_INVALID, {field: "data"})
+      const signature = await kernel.pqc.sign({
+        data: String(options.data),
+        key: String(options.key),
+        algorithm: options.algorithm,
+        tenantId: options.tenant,
+        actor: {actorId: "cli", tenantId: options.tenant, correlationId: `cli-${Date.now()}`},
+      })
+      return {code: 0, message: `Signature PQC ${signature.algorithm} produite.`, data: signature}
+    } catch (error) {
+      return failure(error)
+    }
+  }
+
+  async pqcVerify(options: Record<string, any> = {}): Promise<CliResult> {
+    try {
+      const kernel = await this.kernel()
+      let signature: unknown = options.signature
+      if (options.file) {
+        signature = fs.readFileSync(path.resolve(this.workdir, String(options.file)), "utf-8")
+      }
+      if (options.data === undefined) throw new VaultError(VAULT_ERRORS.CONFIG_INVALID, {field: "data"})
+      if (signature === undefined) throw new VaultError(VAULT_ERRORS.CONFIG_INVALID, {field: "signature"})
+      const valid = await kernel.pqc.verify({
+        data: String(options.data),
+        signature,
+        key: options.key,
+        tenantId: options.tenant,
+        actor: {actorId: "cli", tenantId: options.tenant, correlationId: `cli-${Date.now()}`},
+      })
+      return {code: 0, message: valid ? "Signature valide." : "Signature invalide.", data: {valid}}
+    } catch (error) {
+      return failure(error)
+    }
+  }
+
+  async pqcPublicKey(options: Record<string, any> = {}): Promise<CliResult> {
+    try {
+      const kernel = await this.kernel()
+      if (!options.key) throw new VaultError(VAULT_ERRORS.CONFIG_INVALID, {field: "key"})
+      const exported = await kernel.pqc.exportPublicKey({
+        key: String(options.key),
+        version: options.version ? Number(options.version) : undefined,
+        tenantId: options.tenant,
+      })
+      return {code: 0, message: `Clé publique ${exported.algorithm} exportée.`, data: exported}
+    } catch (error) {
+      return failure(error)
+    }
+  }
+
   async generate(options: Record<string, any> = {}): Promise<CliResult> {
     try {
       const plan = planPersistence({

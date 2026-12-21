@@ -22,6 +22,12 @@ Chaque erreur publique porte un code stable, un statut HTTP cohérent et un mess
 | `VAULT_KEY_VERSION_NOT_FOUND` | 404 | Version de clé introuvable. |
 | `VAULT_KEY_VERSION_MISMATCH` | 409 | La version de clé ne correspond pas à l'enveloppe. |
 | `VAULT_KEY_USAGE_INVALID` | 422 | Cette clé ne permet pas cet usage. |
+| `VAULT_PQC_DEPENDENCY_MISSING` | 501 | La dépendance post-quantique est absente. |
+| `VAULT_PQC_ENVELOPE_INVALID` | 400 | L'enveloppe post-quantique est invalide. |
+| `VAULT_PQC_HYBRID_REQUIRED` | 422 | Le mode hybride post-quantique est requis. |
+| `VAULT_PQC_ALGORITHM_MISMATCH` | 422 | L'algorithme de la clé ne correspond pas à l'opération post-quantique. |
+| `VAULT_PQC_PAYLOAD_TOO_LARGE` | 413 | La charge utile dépasse la taille maximale post-quantique. |
+| `VAULT_PQC_OPERATION_FAILED` | 500 | L'opération post-quantique a échoué. |
 | `VAULT_ROTATION_FAILED` | 500 | La rotation de clé a échoué. |
 | `VAULT_ENCRYPT_FAILED` | 500 | Le chiffrement a échoué. |
 | `VAULT_DECRYPT_FAILED` | 500 | Le déchiffrement a échoué. |
@@ -55,3 +61,19 @@ La clé existe mais son usage (`encrypt`, `sign`, etc.) ne permet pas l'opérati
 ## VAULT_DECRYPT_FAILED
 
 L'enveloppe est corrompue, l'AAD ne correspond pas ou le matériel de clé est indisponible. Le refus est audité et ne révèle jamais la valeur.
+
+## VAULT_PQC_DEPENDENCY_MISSING
+
+La capacité `pqc` est active mais la dépendance optionnelle `@noble/post-quantum` n'est pas installée. Installez-la (`bun add @noble/post-quantum`) ou désactivez la capacité `pqc` ; aucune opération n'est simulée.
+
+## VAULT_PQC_HYBRID_REQUIRED
+
+`pqc.enforceHybrid` est actif et un schéma ML-KEM pur ou une enveloppe non hybride a été demandé. Utilisez `hybrid-x25519-ml-kem-768` ou désactivez `enforceHybrid` pendant une fenêtre de migration documentée.
+
+## VAULT_PQC_ALGORITHM_MISMATCH
+
+L'algorithme de la clé ne correspond pas au schéma (KEM) ou à l'algorithme de signature. Générez une clé dédiée pour l'algorithme et l'usage attendus.
+
+## VAULT_PQC_ENVELOPE_INVALID
+
+L'enveloppe post-quantique est malformée, utilise une version ou un schéma non supporté, ou dépasse `pqc.maxPayloadBytes`. Refusez-la sans tenter de la déchiffrer.

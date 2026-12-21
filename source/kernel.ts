@@ -14,6 +14,7 @@ import {VAULT_ERRORS, VaultError} from "./errors.ts"
 import {AuditService} from "./services/audit.ts"
 import {KeyService, type VaultEventSink} from "./services/keys.ts"
 import {EnvelopeService} from "./services/envelope.ts"
+import {PqcService} from "./services/pqc.ts"
 
 export type VaultListener = (
   name: string,
@@ -61,6 +62,7 @@ export class VaultKernel {
   readonly audit: AuditService
   readonly keys: KeyService
   readonly envelope: EnvelopeService
+  readonly pqc: PqcService
 
   private readonly now: () => number
   private readonly listeners = new Map<string, Set<VaultListener>>()
@@ -78,6 +80,10 @@ export class VaultKernel {
       emit: (name, payload, context) => this.emit(name, payload, context),
     })
     this.envelope = new EnvelopeService(this.keys, this.kms, config, {now: this.now})
+    this.pqc = new PqcService(this.keys, this.kms, config, {
+      now: this.now,
+      emit: (name, payload, context) => this.emit(name, payload, context),
+    })
   }
 
   validate(): this {
@@ -102,6 +108,13 @@ export class VaultKernel {
           })
         }
       }
+    }
+    if (this.config.capabilities.includes("pqc") && !this.kms.capabilities.includes("pqc")) {
+      throw new VaultError(VAULT_ERRORS.ADAPTER_INCOMPLETE, {
+        adapter: this.kms.name,
+        capability: "pqc",
+        hint: "Le KMS doit supporter les opérations post-quantiques ou la capacité pqc doit être désactivée.",
+      })
     }
     if (this.config.capabilities.includes("audit") && !this.config.audit.enabled) {
       throw new VaultError(VAULT_ERRORS.CONFIG_INVALID, {
@@ -150,10 +163,16 @@ export class VaultKernel {
       remediation: this.adapter.name ? undefined : "Configurez un adaptateur de persistance.",
     })
 
-    const requiredKms: Array<KmsProvider["capabilities"][number]> = this.config.capabilities.includes("envelope")
-      ? ["generate", "encrypt", "decrypt"]
-      : ["generate"]
-    const missing = requiredKms.filter(capability => !this.kms.capabilities.includes(capability))
+    const requiredKms = new Set<KmsProvider["capabilities"][number]>(["generate"])
+    if (this.config.capabilities.includes("envelope")) {
+      for (const capability of ["encrypt", "decrypt"] as const) requiredKms.add(capability)
+    }
+    if (this.config.capabilities.includes("pqc")) {
+      for (const capability of ["encrypt", "decrypt", "sign", "verify", "pqc"] as const) {
+        requiredKms.add(capability)
+      }
+    }
+    const missing = [...requiredKms].filter(capability => !this.kms.capabilities.includes(capability))
     checks.push({
       name: "kms",
       status: missing.length === 0 ? "pass" : "fail",
@@ -162,6 +181,29 @@ export class VaultKernel {
         : `KMS ${this.kms.name} incomplet : ${missing.join(", ")}`,
       remediation: missing.length === 0 ? undefined : "Fournissez un KMS supportant les opérations requises.",
     })
+
+    if (this.config.capabilities.includes("pqc")) {
+      let pqcError: string | undefined
+      if (!this.kms.capabilities.includes("pqc")) {
+        pqcError = `KMS ${this.kms.name} sans support post-quantique`
+      } else if (this.kms.ready) {
+        try {
+          await this.kms.ready()
+        } catch {
+          pqcError = "Dépendance post-quantique indisponible"
+        }
+      }
+      checks.push({
+        name: "pqc",
+        status: pqcError ? "fail" : "pass",
+        message: pqcError
+          ? `PQC indisponible : ${pqcError}`
+          : `PQC ${this.config.pqc.defaultScheme} / ${this.config.pqc.defaultSignature}`,
+        remediation: pqcError
+          ? "Installez @noble/post-quantum ou désactivez la capacité pqc."
+          : undefined,
+      })
+    }
 
     checks.push({
       name: "audit",

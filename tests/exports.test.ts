@@ -23,6 +23,7 @@ describe("vault public surface", () => {
     expect(vault.VaultPlugin).toBeDefined()
     expect(vault.KeyService).toBeDefined()
     expect(vault.EnvelopeService).toBeDefined()
+    expect(vault.PqcService).toBeDefined()
     expect(vault.AuditService).toBeDefined()
     expect(vault.Encrypted).toBeDefined()
     expect(vault.VAULT_ERRORS.KEY_NOT_FOUND.code).toBe("VAULT_KEY_NOT_FOUND")

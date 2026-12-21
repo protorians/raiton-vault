@@ -28,7 +28,8 @@
       "raiton/cqrs": ["./node_modules/raiton/build/types/framework/cqrs/index.d.ts"],
       "raiton/queues": ["./node_modules/raiton/build/types/framework/queues/index.d.ts"],
       "raiton/graphql": ["./node_modules/raiton/build/types/framework/graphql/index.d.ts"],
-      "raiton/manifest": ["./node_modules/raiton/build/types/manifest/index.d.ts"]
+      "raiton/manifest": ["./node_modules/raiton/build/types/manifest/index.d.ts"],
+      "raiton/pqc": ["./node_modules/raiton/build/types/framework/pqc/index.d.ts"]
     }
   },
   "include": ["source", "tests", "main.console.ts"],

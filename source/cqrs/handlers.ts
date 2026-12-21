@@ -100,6 +100,93 @@ export class DecryptHandler {
   }
 }
 
+@CommandHandler(C.PqcGenerateKeyCommand)
+export class PqcGenerateKeyHandler {
+  async handle(message: any) {
+    return kernel().pqc.generateKey({
+      alias: message.payload.alias,
+      usage: message.payload.usage as "kem" | "signature" | undefined,
+      algorithm: message.payload.algorithm as KeyAlgorithm | undefined,
+      tenantId: message.payload.tenantId,
+      ownerId: message.payload.ownerId,
+      metadata: message.payload.metadata,
+      actor: actorOf(message.payload),
+    })
+  }
+}
+
+@CommandHandler(C.PqcEncryptCommand)
+export class PqcEncryptHandler {
+  async handle(message: any) {
+    return kernel().pqc.encrypt({
+      plaintext: message.payload.plaintext,
+      key: message.payload.key,
+      scheme: message.payload.scheme,
+      tenantId: message.payload.tenantId,
+      aad: message.payload.aad,
+      actor: actorOf(message.payload),
+    })
+  }
+}
+
+@CommandHandler(C.PqcDecryptCommand)
+export class PqcDecryptHandler {
+  async handle(message: any) {
+    const plaintext = await kernel().pqc.decrypt({
+      envelope: message.payload.envelope,
+      tenantId: message.payload.tenantId,
+      aad: message.payload.aad,
+      actor: actorOf(message.payload),
+    })
+    return {plaintext}
+  }
+}
+
+@CommandHandler(C.PqcSignCommand)
+export class PqcSignHandler {
+  async handle(message: any) {
+    return kernel().pqc.sign({
+      data: message.payload.data,
+      key: message.payload.key,
+      algorithm: message.payload.algorithm,
+      tenantId: message.payload.tenantId,
+      actor: actorOf(message.payload),
+    })
+  }
+}
+
+@CommandHandler(C.PqcVerifyCommand)
+export class PqcVerifyHandler {
+  async handle(message: any) {
+    const valid = await kernel().pqc.verify({
+      data: message.payload.data,
+      signature: message.payload.signature,
+      key: message.payload.key,
+      tenantId: message.payload.tenantId,
+      actor: actorOf(message.payload),
+    })
+    return {valid}
+  }
+}
+
+@QueryHandler(C.PqcExportPublicKeyQuery)
+export class PqcExportPublicKeyHandler {
+  async handle(message: any) {
+    return kernel().pqc.exportPublicKey({
+      key: message.payload.key,
+      version: message.payload.version,
+      tenantId: message.payload.tenantId,
+    })
+  }
+}
+
+@QueryHandler(C.PqcHealthQuery)
+export class PqcHealthHandler {
+  async handle() {
+    return kernel().pqc.health()
+  }
+}
+
 @QueryHandler(C.ListAuditQuery)
 export class ListAuditHandler {
   async handle(message: any) {

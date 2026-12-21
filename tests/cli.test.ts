@@ -69,7 +69,16 @@ describe("vault CLI", () => {
     expect(capabilities.code).toBe(0)
     expect((capabilities.data as any[]).length).toBe(12)
     expect((capabilities.data as any[]).find(item => item.id === "signing").implemented).toBe(false)
+    expect((capabilities.data as any[]).find(item => item.id === "pqc").implemented).toBe(true)
     expect((capabilities.data as any[]).find(item => item.id === "keys").enabled).toBe(true)
+
+    const pqcHealth = await service.pqcHealth({json: true})
+    expect(pqcHealth.code).toBe(0)
+    expect((pqcHealth.data as any).enabled).toBe(true)
+
+    const keygen = await service.pqcKeygen({alias: "cli-pqc", usage: "kem", json: true})
+    expect(keygen.code).toBe(0)
+    expect((keygen.data as any).key.algorithm).toBe("x25519+ml-kem-768")
 
     const exported = await service.export({json: true})
     expect(exported.code).toBe(0)

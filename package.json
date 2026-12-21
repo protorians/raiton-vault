@@ -1,7 +1,7 @@
 {
   "name": "@raiton/vault",
-  "version": "0.0.1",
-  "description": "Cryptographic vault for the Raiton framework: key lifecycle, KMS, envelope encryption, field encryption, signing, secrets, crypto-shredding, PKI and audit.",
+  "version": "0.1.0-beta.1",
+  "description": "Cryptographic vault for the Raiton framework: key lifecycle, KMS, envelope encryption, signing, secrets, crypto-shredding, PKI, post-quantum encryption and audit.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/protorians/raiton-vault.git"
@@ -38,7 +38,6 @@
     "main.console.ts",
     "README.md",
     "README.fr.md",
-    "README.en.md",
     "CHANGELOG.md",
     "docs",
     "llms.txt",
@@ -56,7 +55,7 @@
   },
   "devDependencies": {
     "@types/bun": "^1.4.2",
-    "raiton": "^6.20.1-beta.42",
+    "raiton": "^6.22.0-beta.48",
     "typescript": "^7.0.2"
   },
   "engines": {
@@ -66,7 +65,7 @@
   "peerDependencies": {
     "@raiton/auth": "^0.1.1",
     "@raiton/compliance": "^0.1.0",
-    "raiton": "^6.20.1-beta.42"
+    "raiton": "^6.22.0-beta.48"
   },
   "peerDependenciesMeta": {
     "@raiton/auth": {

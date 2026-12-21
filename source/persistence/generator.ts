@@ -130,7 +130,7 @@ export function createVaultAdapter(db: VaultDatabase): VaultAdapter {
   }
   return {
     name: "${orm}",
-    capabilities: ["foundation", "keys", "kms", "envelope", "audit"],
+    capabilities: ["foundation", "keys", "kms", "envelope", "audit", "pqc"],
     async createKey(_key: VaultKey) { return missing("createKey") },
     async updateKey(_key: VaultKey) { return missing("updateKey") },
     async deleteKey(_id: string) { return missing("deleteKey") },

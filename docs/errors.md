@@ -22,6 +22,12 @@ Every public error carries a stable code, a coherent HTTP status and a documente
 | `VAULT_KEY_VERSION_NOT_FOUND` | 404 | Key version not found. |
 | `VAULT_KEY_VERSION_MISMATCH` | 409 | The key version does not match the envelope. |
 | `VAULT_KEY_USAGE_INVALID` | 422 | This key does not allow the requested usage. |
+| `VAULT_PQC_DEPENDENCY_MISSING` | 501 | The post-quantum dependency is missing. |
+| `VAULT_PQC_ENVELOPE_INVALID` | 400 | The post-quantum envelope is invalid. |
+| `VAULT_PQC_HYBRID_REQUIRED` | 422 | Post-quantum hybrid mode is required. |
+| `VAULT_PQC_ALGORITHM_MISMATCH` | 422 | The key algorithm does not match the post-quantum operation. |
+| `VAULT_PQC_PAYLOAD_TOO_LARGE` | 413 | The payload exceeds the post-quantum maximum size. |
+| `VAULT_PQC_OPERATION_FAILED` | 500 | The post-quantum operation failed. |
 | `VAULT_ROTATION_FAILED` | 500 | Key rotation failed. |
 | `VAULT_ENCRYPT_FAILED` | 500 | Encryption failed. |
 | `VAULT_DECRYPT_FAILED` | 500 | Decryption failed. |
@@ -55,3 +61,19 @@ The key exists but its usage (`encrypt`, `sign`, etc.) does not allow the reques
 ## VAULT_DECRYPT_FAILED
 
 The envelope is corrupted, the AAD does not match or the key material is unavailable. The refusal is audited and never reveals the value.
+
+## VAULT_PQC_DEPENDENCY_MISSING
+
+The `pqc` capability is enabled but the optional `@noble/post-quantum` dependency is not installed. Install it (`bun add @noble/post-quantum`) or disable the `pqc` capability; no operation is simulated.
+
+## VAULT_PQC_HYBRID_REQUIRED
+
+`pqc.enforceHybrid` is enabled and a pure ML-KEM scheme or envelope was requested. Use `hybrid-x25519-ml-kem-768` or disable `enforceHybrid` for a documented migration window.
+
+## VAULT_PQC_ALGORITHM_MISMATCH
+
+The key algorithm does not match the scheme (KEM) or signature algorithm. Generate a dedicated key for the expected algorithm and usage.
+
+## VAULT_PQC_ENVELOPE_INVALID
+
+The post-quantum envelope is malformed, has an unsupported version or scheme, or exceeds `pqc.maxPayloadBytes`. Reject it without attempting decryption.

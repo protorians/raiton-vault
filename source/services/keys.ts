@@ -17,6 +17,7 @@ import type {
 } from "../types.ts"
 import {VAULT_ERRORS, VaultError} from "../errors.ts"
 import {AuditService} from "./audit.ts"
+import {PQC_SCHEME_KEM} from "../types.ts"
 
 export type VaultEventSink = (
   name: string,
@@ -92,6 +93,7 @@ export class KeyService {
       status: "active",
       createdAt: timestamp,
       activatedAt: timestamp,
+      ...(material.publicKey ? {publicKey: material.publicKey} : {}),
     }
 
     await this.adapter.createKey(key)
@@ -144,6 +146,7 @@ export class KeyService {
       status: "active",
       createdAt: timestamp,
       activatedAt: timestamp,
+      ...(material.publicKey ? {publicKey: material.publicKey} : {}),
     }
 
     previous.status = "deprecated"
@@ -316,7 +319,10 @@ export class KeyService {
   }
 
   private defaultAlgorithm(usage: KeyUsage): KeyAlgorithm {
-    return usage === "sign" || usage === "verify" ? "ed25519" : this.config.keys.defaultAlgorithm
+    if (usage === "sign" || usage === "verify") return "ed25519"
+    if (usage === "signature") return this.config.pqc.defaultSignature
+    if (usage === "kem") return PQC_SCHEME_KEM[this.config.pqc.defaultScheme]
+    return this.config.keys.defaultAlgorithm
   }
 
   private resolveRotation(input?: Partial<RotationPolicy>): RotationPolicy {

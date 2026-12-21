@@ -61,6 +61,87 @@ export const AuditQuery = t.object({
   limit: t.optional(t.number()),
 })
 
+export const PqcGenerateKeyBody = t.object({
+  alias: t.string().min(1),
+  usage: t.optional(t.string()),
+  algorithm: t.optional(t.string()),
+  tenantId: t.optional(t.string()),
+  ownerId: t.optional(t.string()),
+  metadata: t.optional(t.any()),
+  ...actor,
+})
+
+export const PqcEncryptBody = t.object({
+  plaintext: t.string(),
+  key: t.string().min(1),
+  scheme: t.optional(t.string()),
+  tenantId: t.optional(t.string()),
+  aad: t.optional(t.string()),
+  ...actor,
+})
+
+export const PqcDecryptBody = t.object({
+  envelope: t.any(),
+  tenantId: t.optional(t.string()),
+  aad: t.optional(t.string()),
+  ...actor,
+})
+
+export const PqcSignBody = t.object({
+  data: t.string(),
+  key: t.string().min(1),
+  algorithm: t.optional(t.string()),
+  tenantId: t.optional(t.string()),
+  ...actor,
+})
+
+export const PqcVerifyBody = t.object({
+  data: t.string(),
+  signature: t.any(),
+  key: t.optional(t.string()),
+  tenantId: t.optional(t.string()),
+  ...actor,
+})
+
+export const PqcPublicKeyQuery = t.object({
+  key: t.string().min(1),
+  version: t.optional(t.number()),
+  tenantId: t.optional(t.string()),
+})
+
+export const PqcEnvelopeOutput = t.object({
+  v: t.number(),
+  kind: t.string(),
+  scheme: t.string(),
+  kem: t.string(),
+  dem: t.string(),
+  keyId: t.string(),
+  keyVersion: t.number(),
+  encapsulation: t.string(),
+  salt: t.string(),
+  nonce: t.string(),
+  tag: t.string(),
+  ciphertext: t.string(),
+  createdAt: t.string(),
+})
+
+export const PqcSignatureOutput = t.object({
+  v: t.number(),
+  kind: t.string(),
+  algorithm: t.string(),
+  keyId: t.string(),
+  keyVersion: t.number(),
+  signature: t.string(),
+  createdAt: t.string(),
+})
+
+export const PqcPublicKeyOutput = t.object({
+  algorithm: t.string(),
+  keyId: t.string(),
+  keyVersion: t.number(),
+  publicKey: t.string(),
+})
+
 export const VaultKeyOutput = t.object({
   id: t.string(),
   tenantId: t.optional(t.string()),
@@ -106,6 +187,12 @@ export const VAULT_HTTP_CONTRACTS = {
   "vault.keys.list": {method: "GET", path: "/vault/keys", input: KeyListQuery, output: t.array(VaultKeyOutput)},
   "vault.encrypt": {method: "POST", path: "/vault/encrypt", input: EncryptBody, output: EncryptedEnvelopeOutput},
   "vault.decrypt": {method: "POST", path: "/vault/decrypt", input: DecryptBody, output: t.object({plaintext: t.string()})},
+  "vault.pqc.keys.generate": {method: "POST", path: "/vault/pqc/keys", input: PqcGenerateKeyBody, output: VaultKeyOutput},
+  "vault.pqc.encrypt": {method: "POST", path: "/vault/pqc/encrypt", input: PqcEncryptBody, output: PqcEnvelopeOutput},
+  "vault.pqc.decrypt": {method: "POST", path: "/vault/pqc/decrypt", input: PqcDecryptBody, output: t.object({plaintext: t.string()})},
+  "vault.pqc.sign": {method: "POST", path: "/vault/pqc/sign", input: PqcSignBody, output: PqcSignatureOutput},
+  "vault.pqc.verify": {method: "POST", path: "/vault/pqc/verify", input: PqcVerifyBody, output: t.object({valid: t.boolean()})},
+  "vault.pqc.public-key": {method: "GET", path: "/vault/pqc/public-key", input: PqcPublicKeyQuery, output: PqcPublicKeyOutput},
   "vault.audit.list": {method: "GET", path: "/vault/audit", input: AuditQuery, output: t.array(t.any())},
   "vault.health": {method: "GET", path: "/vault/health", input: t.object({}), output: HealthOutput},
 } as const

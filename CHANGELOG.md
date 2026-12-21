@@ -2,6 +2,23 @@
 
 All notable changes to `@raiton/vault` are documented here.
 
+## 0.1.0-beta.1 — 2026-12-21
+
+### Added
+
+- `pqc` capability implemented on top of Raiton's audited `raiton/pqc` primitives and the lazy `@noble/post-quantum` dependency:
+  - ML-KEM-768, ML-KEM-1024 and hybrid X25519+ML-KEM-768 envelopes (`pqc.encrypt`, `pqc.decrypt`, `pqc.seal`, `pqc.open`).
+  - ML-DSA-44/65/87 and SLH-DSA detached signatures (`pqc.sign`, `pqc.verify`, `pqc.exportPublicKey`).
+  - PQC keys use the regular lifecycle (generation, rotation, destruction), tenant isolation, audit trail, events and KMS boundary.
+  - `pqc.enforceHybrid` and `pqc.maxPayloadBytes` configuration, fail-closed KMS capability check and health check.
+  - CQRS commands/queries, HTTP contracts, CLI commands (`raiton vault pqc ...`) and error catalogue entries.
+  - `publicKey` persisted on key versions and `public_key` column in the canonical persistence model.
+- `KmsProvider.ready()` optional readiness probe; `LocalKmsProvider` supports the `pqc` capability.
+
+### Changed
+
+- Raised the Raiton target framework range to `^6.22.0-beta.48` across the manifest, configuration and documentation.
+
 ## 0.0.1 — 2026-12-04
 
 ### Added
