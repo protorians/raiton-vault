@@ -5,7 +5,7 @@
 > Cycle de vie des clés, KMS, chiffrement d'enveloppe et de champ, signature, secrets, crypto-shredding, PKI, post-quantique et audit pour Raiton.
 
 **Famille** : Trust, Crypto & Compliance  
-**Framework cible** : Raiton `6.22.0-beta.48`
+**Framework cible** : Raiton `6.23.2-beta.51`
 
 ## Rôle
 

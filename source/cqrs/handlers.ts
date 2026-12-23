@@ -1,4 +1,5 @@
 import {CommandHandler, QueryHandler} from "raiton/cqrs"
+import {Hookable} from "raiton/framework"
 import {VaultRuntime} from "../kernel.ts"
 import type {AuditAction, KeyAlgorithm, KeyStatus, KeyUsage, VaultActor} from "../types.ts"
 import * as C from "./contracts.ts"
@@ -15,6 +16,7 @@ function actorOf(payload: Record<string, any>): VaultActor {
   }
 }
 
+@Hookable()
 @CommandHandler(C.GenerateKeyCommand)
 export class GenerateKeyHandler {
   async handle(message: any) {
@@ -31,6 +33,7 @@ export class GenerateKeyHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.RotateKeyCommand)
 export class RotateKeyHandler {
   async handle(message: any) {
@@ -43,6 +46,7 @@ export class RotateKeyHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.DestroyKeyCommand)
 export class DestroyKeyHandler {
   async handle(message: any) {
@@ -55,6 +59,7 @@ export class DestroyKeyHandler {
   }
 }
 
+@Hookable()
 @QueryHandler(C.GetKeyQuery)
 export class GetKeyHandler {
   async handle(message: any) {
@@ -62,6 +67,7 @@ export class GetKeyHandler {
   }
 }
 
+@Hookable()
 @QueryHandler(C.ListKeysQuery)
 export class ListKeysHandler {
   async handle(message: any) {
@@ -74,6 +80,7 @@ export class ListKeysHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.EncryptCommand)
 export class EncryptHandler {
   async handle(message: any) {
@@ -87,6 +94,7 @@ export class EncryptHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.DecryptCommand)
 export class DecryptHandler {
   async handle(message: any) {
@@ -100,6 +108,7 @@ export class DecryptHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.PqcGenerateKeyCommand)
 export class PqcGenerateKeyHandler {
   async handle(message: any) {
@@ -115,6 +124,7 @@ export class PqcGenerateKeyHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.PqcEncryptCommand)
 export class PqcEncryptHandler {
   async handle(message: any) {
@@ -129,6 +139,7 @@ export class PqcEncryptHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.PqcDecryptCommand)
 export class PqcDecryptHandler {
   async handle(message: any) {
@@ -142,6 +153,7 @@ export class PqcDecryptHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.PqcSignCommand)
 export class PqcSignHandler {
   async handle(message: any) {
@@ -155,6 +167,7 @@ export class PqcSignHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.PqcVerifyCommand)
 export class PqcVerifyHandler {
   async handle(message: any) {
@@ -169,6 +182,7 @@ export class PqcVerifyHandler {
   }
 }
 
+@Hookable()
 @QueryHandler(C.PqcExportPublicKeyQuery)
 export class PqcExportPublicKeyHandler {
   async handle(message: any) {
@@ -180,6 +194,7 @@ export class PqcExportPublicKeyHandler {
   }
 }
 
+@Hookable()
 @QueryHandler(C.PqcHealthQuery)
 export class PqcHealthHandler {
   async handle() {
@@ -187,6 +202,7 @@ export class PqcHealthHandler {
   }
 }
 
+@Hookable()
 @QueryHandler(C.ListAuditQuery)
 export class ListAuditHandler {
   async handle(message: any) {
@@ -201,6 +217,7 @@ export class ListAuditHandler {
   }
 }
 
+@Hookable()
 @QueryHandler(C.VaultHealthQuery)
 export class VaultHealthHandler {
   async handle() {

@@ -5,7 +5,7 @@
 > Key lifecycle, KMS, envelope and field encryption, signing, secrets, crypto-shredding, PKI, post-quantum crypto and audit for Raiton.
 
 **Family**: Trust, Crypto & Compliance  
-**Target framework**: Raiton `6.22.0-beta.48`
+**Target framework**: Raiton `6.23.2-beta.51`
 
 ## Role
 

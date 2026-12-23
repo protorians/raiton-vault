@@ -68,7 +68,7 @@ export abstract class VaultDomainCommand extends RaitonCommand {
 export default class VaultCommand extends VaultDomainCommand {
   readonly name = "vault"
   readonly description = "Coffre-fort cryptographique (@raiton/vault)"
-  readonly version = "0.0.1"
+  readonly version = "0.1.0-beta.2"
 
   register(): void {
     const vault = this.vaultParent
